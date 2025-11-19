@@ -31,8 +31,8 @@ var (
 
 // DappLinkVRFFactoryMetaData contains all meta data concerning the DappLinkVRFFactory contract.
 var DappLinkVRFFactoryMetaData = &bind.MetaData{
-	ABI: "[{\"type\":\"function\",\"name\":\"createProxy\",\"inputs\":[{\"name\":\"implementation\",\"type\":\"address\",\"internalType\":\"address\"},{\"name\":\"dapplinkAddress\",\"type\":\"address\",\"internalType\":\"address\"}],\"outputs\":[{\"name\":\"\",\"type\":\"address\",\"internalType\":\"address\"}],\"stateMutability\":\"nonpayable\"},{\"type\":\"event\",\"name\":\"ProxyCreated\",\"inputs\":[{\"name\":\"mintProxyAddress\",\"type\":\"address\",\"indexed\":false,\"internalType\":\"address\"}],\"anonymous\":false},{\"type\":\"error\",\"name\":\"FailedDeployment\",\"inputs\":[]},{\"type\":\"error\",\"name\":\"InsufficientBalance\",\"inputs\":[{\"name\":\"balance\",\"type\":\"uint256\",\"internalType\":\"uint256\"},{\"name\":\"needed\",\"type\":\"uint256\",\"internalType\":\"uint256\"}]}]",
-	Bin: "0x60808060405234601557610189908161001a8239f35b5f80fdfe60806040908082526004361015610014575f80fd5b5f3560e01c6325b5672714610027575f80fd5b34610140578160031936011261014057600435916001600160a01b03808416840361014057602435938185168095036101405780763d602d80600a3d3981f3363d3d373d3d3d363d7300000062ffffff6e5af43d82803e903d91602b57fd5bf39360881c16175f5260781b17602052603760095ff0169182156101445750813b156101405780519263485cc95560e01b845233600485015260248401525f8360448183865af1801561013657610109575b602092507efffc2da0b561cae30d9826d37709e9421c4725faebc226cbbb7ef5fc5e7349838251848152a151908152f35b67ffffffffffffffff83116101225760209281526100d8565b634e487b7160e01b5f52604160045260245ffd5b50513d5f823e3d90fd5b5f80fd5b63b06ebf3d60e01b8152600490fdfea26469706673582212202b56c8d6cd940fbb415d0206c1b83616d826ef07b46438a69181978eb0ab31fd64736f6c63430008190033",
+	ABI: "[{\"type\":\"function\",\"name\":\"createProxy\",\"inputs\":[{\"name\":\"implementation\",\"type\":\"address\",\"internalType\":\"address\"},{\"name\":\"dapplinkAddress\",\"type\":\"address\",\"internalType\":\"address\"},{\"name\":\"blsRegistry\",\"type\":\"address\",\"internalType\":\"address\"}],\"outputs\":[{\"name\":\"\",\"type\":\"address\",\"internalType\":\"address\"}],\"stateMutability\":\"nonpayable\"},{\"type\":\"event\",\"name\":\"ProxyCreated\",\"inputs\":[{\"name\":\"mintProxyAddress\",\"type\":\"address\",\"indexed\":false,\"internalType\":\"address\"}],\"anonymous\":false},{\"type\":\"error\",\"name\":\"FailedDeployment\",\"inputs\":[]},{\"type\":\"error\",\"name\":\"InsufficientBalance\",\"inputs\":[{\"name\":\"balance\",\"type\":\"uint256\",\"internalType\":\"uint256\"},{\"name\":\"needed\",\"type\":\"uint256\",\"internalType\":\"uint256\"}]}]",
+	Bin: "0x608060405234801561000f575f80fd5b5061039c8061001d5f395ff3fe608060405234801561000f575f80fd5b5060043610610029575f3560e01c8063a556c07e1461002d575b5f80fd5b6100476004803603810190610042919061027a565b61005d565b60405161005491906102d9565b60405180910390f35b5f8061006885610115565b90508073ffffffffffffffffffffffffffffffffffffffff1663c0c53b8b3386866040518463ffffffff1660e01b81526004016100a7939291906102f2565b5f604051808303815f87803b1580156100be575f80fd5b505af11580156100d0573d5f803e3d5ffd5b505050507efffc2da0b561cae30d9826d37709e9421c4725faebc226cbbb7ef5fc5e73498160405161010291906102d9565b60405180910390a1809150509392505050565b5f610120825f610127565b9050919050565b5f8147101561016f5747826040517fcf47918100000000000000000000000000000000000000000000000000000000815260040161016692919061033f565b60405180910390fd5b763d602d80600a3d3981f3363d3d373d3d3d363d730000008360601b60e81c175f526e5af43d82803e903d91602b57fd5bf38360781b176020526037600983f090505f73ffffffffffffffffffffffffffffffffffffffff168173ffffffffffffffffffffffffffffffffffffffff1603610216576040517fb06ebf3d00000000000000000000000000000000000000000000000000000000815260040160405180910390fd5b92915050565b5f80fd5b5f73ffffffffffffffffffffffffffffffffffffffff82169050919050565b5f61024982610220565b9050919050565b6102598161023f565b8114610263575f80fd5b50565b5f8135905061027481610250565b92915050565b5f805f606084860312156102915761029061021c565b5b5f61029e86828701610266565b93505060206102af86828701610266565b92505060406102c086828701610266565b9150509250925092565b6102d38161023f565b82525050565b5f6020820190506102ec5f8301846102ca565b92915050565b5f6060820190506103055f8301866102ca565b61031260208301856102ca565b61031f60408301846102ca565b949350505050565b5f819050919050565b61033981610327565b82525050565b5f6040820190506103525f830185610330565b61035f6020830184610330565b939250505056fea2646970667358221220f7d41c2ba335466817352527b0a88d00d693d8141d9254b3829a022fe96592e764736f6c63430008160033",
 }
 
 // DappLinkVRFFactoryABI is the input ABI used to generate the binding from.
@@ -202,25 +202,25 @@ func (_DappLinkVRFFactory *DappLinkVRFFactoryTransactorRaw) Transact(opts *bind.
 	return _DappLinkVRFFactory.Contract.contract.Transact(opts, method, params...)
 }
 
-// CreateProxy is a paid mutator transaction binding the contract method 0x25b56727.
+// CreateProxy is a paid mutator transaction binding the contract method 0xa556c07e.
 //
-// Solidity: function createProxy(address implementation, address dapplinkAddress) returns(address)
-func (_DappLinkVRFFactory *DappLinkVRFFactoryTransactor) CreateProxy(opts *bind.TransactOpts, implementation common.Address, dapplinkAddress common.Address) (*types.Transaction, error) {
-	return _DappLinkVRFFactory.contract.Transact(opts, "createProxy", implementation, dapplinkAddress)
+// Solidity: function createProxy(address implementation, address dapplinkAddress, address blsRegistry) returns(address)
+func (_DappLinkVRFFactory *DappLinkVRFFactoryTransactor) CreateProxy(opts *bind.TransactOpts, implementation common.Address, dapplinkAddress common.Address, blsRegistry common.Address) (*types.Transaction, error) {
+	return _DappLinkVRFFactory.contract.Transact(opts, "createProxy", implementation, dapplinkAddress, blsRegistry)
 }
 
-// CreateProxy is a paid mutator transaction binding the contract method 0x25b56727.
+// CreateProxy is a paid mutator transaction binding the contract method 0xa556c07e.
 //
-// Solidity: function createProxy(address implementation, address dapplinkAddress) returns(address)
-func (_DappLinkVRFFactory *DappLinkVRFFactorySession) CreateProxy(implementation common.Address, dapplinkAddress common.Address) (*types.Transaction, error) {
-	return _DappLinkVRFFactory.Contract.CreateProxy(&_DappLinkVRFFactory.TransactOpts, implementation, dapplinkAddress)
+// Solidity: function createProxy(address implementation, address dapplinkAddress, address blsRegistry) returns(address)
+func (_DappLinkVRFFactory *DappLinkVRFFactorySession) CreateProxy(implementation common.Address, dapplinkAddress common.Address, blsRegistry common.Address) (*types.Transaction, error) {
+	return _DappLinkVRFFactory.Contract.CreateProxy(&_DappLinkVRFFactory.TransactOpts, implementation, dapplinkAddress, blsRegistry)
 }
 
-// CreateProxy is a paid mutator transaction binding the contract method 0x25b56727.
+// CreateProxy is a paid mutator transaction binding the contract method 0xa556c07e.
 //
-// Solidity: function createProxy(address implementation, address dapplinkAddress) returns(address)
-func (_DappLinkVRFFactory *DappLinkVRFFactoryTransactorSession) CreateProxy(implementation common.Address, dapplinkAddress common.Address) (*types.Transaction, error) {
-	return _DappLinkVRFFactory.Contract.CreateProxy(&_DappLinkVRFFactory.TransactOpts, implementation, dapplinkAddress)
+// Solidity: function createProxy(address implementation, address dapplinkAddress, address blsRegistry) returns(address)
+func (_DappLinkVRFFactory *DappLinkVRFFactoryTransactorSession) CreateProxy(implementation common.Address, dapplinkAddress common.Address, blsRegistry common.Address) (*types.Transaction, error) {
+	return _DappLinkVRFFactory.Contract.CreateProxy(&_DappLinkVRFFactory.TransactOpts, implementation, dapplinkAddress, blsRegistry)
 }
 
 // DappLinkVRFFactoryProxyCreatedIterator is returned from FilterProxyCreated and is used to iterate over the raw logs and unpacked data for ProxyCreated events raised by the DappLinkVRFFactory contract.
