@@ -3,6 +3,8 @@ package worker
 import (
 	"context"
 	"fmt"
+	"math/big"
+	"sync/atomic"
 	"time"
 
 	"github.com/ethereum/go-ethereum/log"
@@ -14,6 +16,8 @@ import (
 
 type WorkerConfig struct {
 	LoopInterval time.Duration
+
+	count atomic.Int64
 }
 
 type Worker struct {
@@ -64,30 +68,43 @@ func (wk *Worker) Close() error {
 
 func (wk *Worker) ProcessCallerVrf() error {
 	// 获取 RequestSent 合约事件
-	requestUnsentList, err := wk.db.RequestSend.QueryUnHandleRequestSendList()
+	//requestUnsentList, err := wk.db.RequestSend.QueryUnHandleRequestSendList()
+	//if err != nil {
+	//	log.Error("query unhandle request sent list fail", "err", err)
+	//	return err
+	//}
+	//for _, requestUnsent := range requestUnsentList {
+	//	// 组装随机数据列表交易发到 Vrf 合约
+	//	txRecepit, err := wk.deg.FulfillRandomWords(requestUnsent.RequestId, nil)
+	//	if err != nil {
+	//		log.Error("Fulfill random words fail", "err", err)
+	//		return err
+	//	}
+	//	if txRecepit.Status == 1 {
+	//		// 更新 RequestSent 合约事件表的状态
+	//		err := wk.db.RequestSend.MarkRequestSendFinish(requestUnsent)
+	//		if err != nil {
+	//			log.Error("mark request sent event list fail", "err", err)
+	//			return err
+	//		}
+	//	}
+	//}
+
+	wk.workerConfig.count.Add(1)
+	count := wk.workerConfig.count.Load()
+	log.Info("start handler random for vrf", "count", count)
+	txRecepit, err := wk.deg.RequestRandomWords(big.NewInt(count), big.NewInt(count))
 	if err != nil {
-		log.Error("query unhandle request sent list fail", "err", err)
+		log.Error("Fulfill random words fail", "err", err)
 		return err
 	}
-	for _, requestUnsent := range requestUnsentList {
-		// 组装随机数据列表交易发到 Vrf 合约
-		txRecepit, err := wk.deg.FulfillRandomWords(requestUnsent.RequestId, nil)
+	if txRecepit.Status == 1 {
+		// 更新 RequestSent 合约事件表的状态
+		//err := wk.db.RequestSend.MarkRequestSendFinish(requestUnsent)
 		if err != nil {
-			log.Error("Fulfill random words fail", "err", err)
+			log.Error("mark request sent event list fail", "err", err)
 			return err
-		}
-		if txRecepit.Status == 1 {
-			// 更新 RequestSent 合约事件表的状态
-			err := wk.db.RequestSend.MarkRequestSendFinish(requestUnsent)
-			if err != nil {
-				log.Error("mark request sent event list fail", "err", err)
-				return err
-			}
 		}
 	}
 	return nil
 }
-
-/*
-
- */

@@ -7,14 +7,12 @@ import (
 
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/log"
-
 	common2 "github.com/the-web3/dapplink-vrf/common"
 	"github.com/the-web3/dapplink-vrf/config"
 	"github.com/the-web3/dapplink-vrf/database"
 	"github.com/the-web3/dapplink-vrf/driver"
 	"github.com/the-web3/dapplink-vrf/event"
 	"github.com/the-web3/dapplink-vrf/synchronizer"
-	"github.com/the-web3/dapplink-vrf/synchronizer/node"
 	"github.com/the-web3/dapplink-vrf/worker"
 )
 
@@ -31,36 +29,36 @@ type DappLinkVrf struct {
 
 func NewDappLinkVrf(ctx context.Context, cfg *config.Config, shutdown context.CancelCauseFunc) (*DappLinkVrf, error) {
 
-	ethClient, err := node.DialEthClient(ctx, cfg.Chain.ChainRpcUrl)
-	if err != nil {
-		log.Error("new eth client fail", "err", err)
-		return nil, err
-	}
+	//ethClient, err := node.DialEthClient(ctx, cfg.Chain.ChainRpcUrl)
+	//if err != nil {
+	//	log.Error("new eth client fail", "err", err)
+	//	return nil, err
+	//}
 
-	db, err := database.NewDB(ctx, cfg.MasterDB)
-	if err != nil {
-		log.Error("new database fail", "err", err)
-		return nil, err
-	}
+	//db, err := database.NewDB(ctx, cfg.MasterDB)
+	//if err != nil {
+	//	log.Error("new database fail", "err", err)
+	//	return nil, err
+	//}
+	//
+	//synchronizerS, err := synchronizer.NewSynchronizer(cfg, db, ethClient, shutdown)
+	//if err != nil {
+	//	log.Error("new synchronizer fail", "err", err)
+	//	return nil, err
+	//}
 
-	synchronizerS, err := synchronizer.NewSynchronizer(cfg, db, ethClient, shutdown)
-	if err != nil {
-		log.Error("new synchronizer fail", "err", err)
-		return nil, err
-	}
+	//eventConfigm := &event.EventsHandlerConfig{
+	//	DappLinkVrfAddress:        cfg.Chain.DappLinkVrfContractAddress,
+	//	DappLinkVrfFactoryAddress: cfg.Chain.DappLinkVrfFactoryContractAddress,
+	//	LoopInterval:              cfg.Chain.EventInterval,
+	//	StartHeight:               big.NewInt(int64(cfg.Chain.StartingHeight)),
+	//	Epoch:                     500,
+	//}
 
-	eventConfigm := &event.EventsHandlerConfig{
-		DappLinkVrfAddress:        cfg.Chain.DappLinkVrfContractAddress,
-		DappLinkVrfFactoryAddress: cfg.Chain.DappLinkVrfFactoryContractAddress,
-		LoopInterval:              cfg.Chain.EventInterval,
-		StartHeight:               big.NewInt(int64(cfg.Chain.StartingHeight)),
-		Epoch:                     500,
-	}
-
-	eventHandler, err := event.NewEventsHandler(db, eventConfigm, shutdown)
-	if err != nil {
-		return nil, err
-	}
+	//eventHandler, err := event.NewEventsHandler(db, eventConfigm, shutdown)
+	//if err != nil {
+	//	return nil, err
+	//}
 
 	ethcli, err := driver.EthClientWithTimeout(ctx, cfg.Chain.ChainRpcUrl)
 	if err != nil {
@@ -92,31 +90,31 @@ func NewDappLinkVrf(ctx context.Context, cfg *config.Config, shutdown context.Ca
 		LoopInterval: cfg.Chain.CallInterval,
 	}
 
-	workerProcessor, err := worker.NewWorker(db, eingine, workerConfig, shutdown)
+	workerProcessor, err := worker.NewWorker(nil, eingine, workerConfig, shutdown)
 	if err != nil {
 		log.Error("new event processor fail", "err", err)
 		return nil, err
 	}
 
 	return &DappLinkVrf{
-		db:            db,
-		synchronizer:  synchronizerS,
-		eventsHandler: eventHandler,
-		worker:        workerProcessor,
-		shutdown:      shutdown,
+		//db:            db,
+		//synchronizer:  synchronizerS,
+		//eventsHandler: eventHandler,
+		worker:   workerProcessor,
+		shutdown: shutdown,
 	}, nil
 }
 
 func (dvrf *DappLinkVrf) Start(ctx context.Context) error {
-	err := dvrf.synchronizer.Start()
-	if err != nil {
-		return err
-	}
-	err = dvrf.eventsHandler.Start()
-	if err != nil {
-		return err
-	}
-	err = dvrf.worker.Start()
+	//err := dvrf.synchronizer.Start()
+	//if err != nil {
+	//	return err
+	//}
+	//err = dvrf.eventsHandler.Start()
+	//if err != nil {
+	//	return err
+	//}
+	err := dvrf.worker.Start()
 	if err != nil {
 		return err
 	}

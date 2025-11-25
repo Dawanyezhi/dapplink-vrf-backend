@@ -79,13 +79,19 @@ type DriverEingine struct {
 	// 提供了类型安全的方法来调用合约函数
 	DappLinkVrfContract *bindings.DappLinkVRF
 
+	DappLinkVrfManagerContract *bindings.DappLinkVRFManager
+
 	// RawDappLinkVrfContract 是原始合约绑定
 	// 用于低级操作，如直接构建交易数据
 	RawDappLinkVrfContract *bind.BoundContract
 
+	RawDappLinkVrfManagerContract *bind.BoundContract
+
 	// DappLinkVrfContractAbi 是合约的 ABI（应用二进制接口）
 	// 包含了合约的所有函数、事件和错误定义
 	DappLinkVrfContractAbi *abi.ABI
+
+	DappLinkVrfManagerContractAbi *abi.ABI
 
 	// TxMgr 是交易管理器
 	// 负责处理交易的发送、重试和确认等待
@@ -124,6 +130,7 @@ func NewDriverEingine(ctx context.Context, cfg *DriverEingineConfig) (*DriverEin
 
 	// 绑定 VRF 合约地址，创建类型安全的合约实例
 	dappLinkVrfContract, err := bindings.NewDappLinkVRF(cfg.DappLinkVrfAddress, cfg.ChainClient)
+	dappLinkVrfManaerContract, err := bindings.NewDappLinkVRFManager(cfg.DappLinkVrfAddress, cfg.ChainClient)
 	if err != nil {
 		log.Error("new dapplink vrf fail", "err", err)
 		return nil, err
@@ -131,6 +138,7 @@ func NewDriverEingine(ctx context.Context, cfg *DriverEingineConfig) (*DriverEin
 
 	// 从元数据中解析 ABI JSON
 	parsed, err := abi.JSON(strings.NewReader(bindings.DappLinkVRFMetaData.ABI))
+	managerParsed, err := abi.JSON(strings.NewReader(bindings.DappLinkVRFManagerMetaData.ABI))
 	if err != nil {
 		log.Error("parsed abi fail", "err", err)
 		return nil, err
@@ -138,6 +146,7 @@ func NewDriverEingine(ctx context.Context, cfg *DriverEingineConfig) (*DriverEin
 
 	// 获取合约 ABI 对象
 	dappLinkVrfContractAbi, err := bindings.DappLinkVRFMetaData.GetAbi()
+	dappLinkVrfManagerContractAbi, err := bindings.DappLinkVRFManagerMetaData.GetAbi()
 	if err != nil {
 		log.Error("get dapplink vrf meta data fail", "err", err)
 		return nil, err
@@ -145,6 +154,7 @@ func NewDriverEingine(ctx context.Context, cfg *DriverEingineConfig) (*DriverEin
 
 	// 创建原始合约绑定，用于低级操作（如直接构建交易数据）
 	rawDappLinkVrfContract := bind.NewBoundContract(cfg.DappLinkVrfAddress, parsed, cfg.ChainClient, cfg.ChainClient, cfg.ChainClient)
+	rawDappLinkVrfManagerContract := bind.NewBoundContract(cfg.DappLinkVrfAddress, managerParsed, cfg.ChainClient, cfg.ChainClient, cfg.ChainClient)
 
 	// 配置交易管理器
 	txManagerConfig := txmgr.Config{
@@ -159,13 +169,16 @@ func NewDriverEingine(ctx context.Context, cfg *DriverEingineConfig) (*DriverEin
 
 	// 返回初始化好的驱动引擎实例
 	return &DriverEingine{
-		Ctx:                    ctx,
-		Cfg:                    cfg,
-		DappLinkVrfContract:    dappLinkVrfContract,
-		RawDappLinkVrfContract: rawDappLinkVrfContract,
-		DappLinkVrfContractAbi: dappLinkVrfContractAbi,
-		TxMgr:                  txManager,
-		cancel:                 cancel,
+		Ctx:                           ctx,
+		Cfg:                           cfg,
+		DappLinkVrfContract:           dappLinkVrfContract,
+		DappLinkVrfManagerContract:    dappLinkVrfManaerContract,
+		RawDappLinkVrfContract:        rawDappLinkVrfContract,
+		RawDappLinkVrfManagerContract: rawDappLinkVrfManagerContract,
+		DappLinkVrfContractAbi:        dappLinkVrfContractAbi,
+		DappLinkVrfManagerContractAbi: dappLinkVrfManagerContractAbi,
+		TxMgr:                         txManager,
+		cancel:                        cancel,
 	}, nil
 }
 
@@ -206,7 +219,8 @@ func (de *DriverEingine) UpdateGasPrice(ctx context.Context, tx *types.Transacti
 	opts.NoSend = true                              // 只构建交易，不发送
 
 	// 尝试使用原始交易数据构建新交易
-	finalTx, err := de.RawDappLinkVrfContract.RawTransact(opts, tx.Data())
+	// finalTx, err := de.RawDappLinkVrfContract.RawTransact(opts, tx.Data())
+	finalTx, err := de.RawDappLinkVrfManagerContract.RawTransact(opts, tx.Data())
 	switch {
 	case err == nil:
 		// 成功，返回更新后的交易
@@ -301,7 +315,8 @@ func (de *DriverEingine) fulfillRandomWords(ctx context.Context, requestId *big.
 	opts.NoSend = true // 只构建交易，不发送
 
 	// 调用合约的 FulfillRandomWords 方法构建交易
-	tx, err := de.DappLinkVrfContract.FulfillRandomWords(opts, requestId, randomList)
+	//tx, err := de.DappLinkVrfContract.FulfillRandomWords(opts, requestId, randomList)
+	tx, err := de.DappLinkVrfManagerContract.FulfillRandomWords(opts, requestId, randomList)
 	switch {
 	case err == nil:
 		// 成功，返回交易
@@ -361,6 +376,52 @@ func (de *DriverEingine) FulfillRandomWords(requestId *big.Int, randomList []*bi
 		log.Error("build request random words tx fail", "err", err)
 		return nil, err
 	}
+
+	// 创建 Gas 价格更新函数
+	// 交易管理器会在发送前调用此函数更新 Gas 价格
+	updateGasPrice := func(ctx context.Context) (*types.Transaction, error) {
+		return de.UpdateGasPrice(ctx, tx)
+	}
+
+	// 使用交易管理器发送交易
+	// TxMgr.Send 会处理：
+	//   - Gas 价格更新
+	//   - 交易发送
+	//   - 失败重试
+	//   - 确认等待
+	receipt, err := de.TxMgr.Send(de.Ctx, updateGasPrice, de.SendTransaction)
+	if err != nil {
+		log.Error("send tx fail", "err", err)
+		return nil, err
+	}
+
+	// 返回交易回执
+	return receipt, nil
+}
+
+func (de *DriverEingine) RequestRandomWords(requestId *big.Int, _numWords *big.Int) (*types.Receipt, error) {
+	// 获取当前账户的 nonce（交易序号）
+	nonce, err := de.Cfg.ChainClient.NonceAt(de.Ctx, de.Cfg.CallerAddress, nil)
+	if err != nil {
+		log.Error("get nonce error", "err", err)
+		return nil, err
+	}
+
+	// 使用私钥和链ID创建交易选项
+	opts, err := bind.NewKeyedTransactorWithChainID(de.Cfg.PrivateKey, de.Cfg.ChainId)
+	if err != nil {
+		log.Error("new keyed transactor with chain id fail", "err", err)
+		return nil, err
+	}
+
+	// 设置上下文、nonce 和 NoSend
+	opts.Context = de.Ctx
+	opts.Nonce = new(big.Int).SetUint64(nonce)
+	opts.NoSend = true // 只构建交易，不发送
+
+	// 调用合约的 FulfillRandomWords 方法构建交易
+	//tx, err := de.DappLinkVrfContract.FulfillRandomWords(opts, requestId, randomList)
+	tx, err := de.DappLinkVrfManagerContract.RequestRandomWords(opts, requestId, _numWords)
 
 	// 创建 Gas 价格更新函数
 	// 交易管理器会在发送前调用此函数更新 Gas 价格

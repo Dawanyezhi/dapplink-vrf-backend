@@ -7,7 +7,7 @@ LDFLAGS := -ldflags "$(LDFLAGSSTRING)"
 
 VRF_ABI_ARTIFACT := ./abis/DappLinkVRF.sol/DappLinkVRF.json
 FACTORY_ABI_ARTIFACT := ./abis/DappLinkVRFFactory.sol/DappLinkVRFFactory.json
-
+VRF_MANAGER_ABI_ARTIFACT := ./abis/DappLinkVRFManager.sol/DappLinkVRFManager.json
 
 dapplink-vrf:
 	env GO111MODULE=on go build -v $(LDFLAGS) ./cmd/dapplink-vrf
@@ -40,6 +40,22 @@ binding-vrf:
 
 		rm $(temp)
 
+binding-vrf-manager:
+	$(eval temp := $(shell mktemp))
+
+	cat $(VRF_MANAGER_ABI_ARTIFACT) \
+    	| jq -r .bytecode.object > $(temp)
+
+	cat $(VRF_MANAGER_ABI_ARTIFACT) \
+		| jq .abi \
+		| abigen --pkg bindings \
+		--abi - \
+		--out bindings/dapplinkVrfManager.go \
+		--type DappLinkVRFManager \
+		--bin $(temp)
+
+		rm $(temp)
+
 binding-factory:
 	$(eval temp := $(shell mktemp))
 
@@ -58,6 +74,7 @@ binding-factory:
 
 .PHONY: \
 	dapplink-vrf \
+	binding-vrf-manager \
 	bindings \
 	binding-vrf \
 	binding-factory \

@@ -1,8 +1,9 @@
 package flags
 
 import (
-	"github.com/urfave/cli/v2"
 	"time"
+
+	"github.com/urfave/cli/v2"
 )
 
 const envVarPrefix = "DAPPLINKVRF"
@@ -131,38 +132,38 @@ var (
 		Name:     "master-db-host",
 		Usage:    "The host of the master database",
 		EnvVars:  prefixEnvVars("MASTER_DB_HOST"),
-		Required: true,
+		Required: false,
 	}
 	MasterDbPortFlag = &cli.IntFlag{
 		Name:     "master-db-port",
 		Usage:    "The port of the master database",
 		EnvVars:  prefixEnvVars("MASTER_DB_PORT"),
-		Required: true,
+		Required: false,
 	}
 	MasterDbUserFlag = &cli.StringFlag{
 		Name:     "master-db-user",
 		Usage:    "The user of the master database",
 		EnvVars:  prefixEnvVars("MASTER_DB_USER"),
-		Required: true,
+		Required: false,
 	}
 	MasterDbPasswordFlag = &cli.StringFlag{
 		Name:     "master-db-password",
 		Usage:    "The host of the master database",
 		EnvVars:  prefixEnvVars("MASTER_DB_PASSWORD"),
-		Required: true,
+		Required: false,
 	}
 	MasterDbNameFlag = &cli.StringFlag{
 		Name:     "master-db-name",
 		Usage:    "The db name of the master database",
 		EnvVars:  prefixEnvVars("MASTER_DB_NAME"),
-		Required: true,
+		Required: false,
 	}
 
 	SlaveDbEnableFlag = &cli.BoolFlag{
 		Name:     "slave-db-enable",
 		Usage:    "Whether to use slave db",
 		EnvVars:  prefixEnvVars("SLAVE_DB_ENABLE"),
-		Required: true,
+		Required: false,
 	}
 
 	// SlaveDbHostFlag Slave DB  flags
